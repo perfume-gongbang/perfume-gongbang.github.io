@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:0
 <div id="side"><div id="guide" role="status" aria-live="polite" hidden></div><main id="pan"></main></div>
 <nav id="tabs" aria-label="화면 바꾸기"></nav>
 </div>
-<div id="toast" role="status"></div>
+<div id="dim" hidden></div><div id="toast" role="status"></div>
 <style>
 dialog{border:4px solid var(--dark);outline:4px solid var(--wood);background:var(--paper);color:var(--ink);padding:14px;width:min(460px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto}
 dialog::backdrop{background:#2a1226b0}
@@ -117,6 +117,9 @@ input{border:2.5px solid #38191f;border-radius:4px;background:#fffaf0;font-weigh
 .flow{display:grid;grid-template-columns:44px 1fr;gap:10px 12px;align-items:center;margin:0}.flow img{width:44px;height:44px}.flow b{display:block;color:#9c2f38}
 .fam{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center}.fam i{width:18px;height:18px;border-radius:50%;border:2.5px solid #38191f}
 details{border-top:2px solid #38191f33;padding-top:8px}summary{font-family:"Song Myung","Nanum Myeongjo",serif;font-weight:400;font-size:19px;color:#9c2f38;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between}summary::-webkit-details-marker{display:none}summary::after{content:"펼치기";font-size:14px;color:#6b4238}details[open] summary::after{content:"접기"}details>div{display:grid;gap:8px;padding-bottom:8px}
+#dim{position:fixed;inset:0;background:#120a1acc;z-index:4}#dim[hidden]{display:none}
+@media(max-height:720px) and (max-width:899px){.tut #scene{max-height:27dvh}#guide.tut{padding:6px 12px 8px!important}}
+#guide.tut{display:grid;grid-template-columns:44px 1fr;padding:10px 14px 13px;font-size:16px}#guide.tut img{width:44px;height:44px}#guide.tut>div{grid-column:1/3;display:flex;align-items:center;gap:8px}#guide.tut i{flex:1;font-style:normal;font-size:12px;letter-spacing:3px;color:#dda640;white-space:nowrap}#guide.tut s{text-decoration:none;opacity:.35}#guide.tut button{min-height:44px;padding:0 12px}#guide.tut button:not(.go){background:none;border:0;box-shadow:none;color:#fbeccb;text-decoration:underline;text-underline-offset:4px;font-size:14px}
 .foot{z-index:3}dialog p b,.fam b{color:#9c2f38}.eye b{color:#f3cf7c!important}
 .d img{width:15px;height:15px;margin:0}.it .d img{width:16px;height:16px}
 .chips{display:flex;gap:6px}.chips button{display:flex;align-items:center;gap:4px;padding:0;border-width:7px;flex:1 1 0;justify-content:center;min-height:46px;white-space:nowrap;font-size:14px}.chips img{width:24px;height:24px}.chips b{color:#9c2f38}
@@ -495,7 +498,7 @@ const DRAW={
 };
 const PXY=i=>[18+i%4*188,286+(i/4|0)*128],WXY=s=>[150+s*200,176];
 let last=0;
-function frame(ts){requestAnimationFrame(frame);if(ts-last<33)return;const dt=Math.min(3,(ts-last)/33);last=ts;T++;slide=Math.min(1,slide+.035*dt);const g=G||calm;par.x+=((g?0:par.tx+Math.sin(T*.012)*.25)-par.x)*.07;par.y+=((g?0:par.ty)-par.y)*.07;if(!dlg.open||T%3===0)paint();else plate()}
+function frame(ts){requestAnimationFrame(frame);if(ts-last<33)return;const dt=Math.min(3,(ts-last)/33);last=ts;T++;slide=Math.min(1,slide+.035*dt);const g=G||calm;par.x+=((g?0:par.tx+Math.sin(T*.012)*.25)-par.x)*.07;par.y+=((g?0:par.ty)-par.y)*.07;if(!dlg.open||T%3===0)paint();else plate();if(LS)dim()}
 function paint(){const h=scr==='bench'&&G?600:HT[scr],s=SS(),w=Math.round(VW*s),H=Math.round(h*s);if(SC.width!==w||SC.height!==H){SC.width=w;SC.height=H}X=sx;X.setTransform(w/VW,0,0,H/h,0,0);X.clearRect(0,0,VW,h);if(scr==='bench'&&G)mini();else DRAW[scr]();plate()}
 function puff(x,y,a){const cs=a.flatMap((n,k)=>Array(n).fill(FC[k]));for(let i=0;i<18;i++)dust.push({x,y,vx:(Math.random()-.5)*7,vy:-2-Math.random()*4,t:20+R(14),c:pick(cs)})}
 {const s=$('stage');s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect();par.tx=(e.clientX-r.left)/r.width*2-1;par.ty=(e.clientY-r.top)/r.height*2-1});for(const n of['pointerleave','pointercancel'])s.addEventListener(n,()=>{par.tx=par.ty=0})}
@@ -536,7 +539,8 @@ const has=(m,k)=>m.reduce((a,o)=>a+(I[o.i][k]?o.ml:0),0)/(total(m)||1)>=.195;
 const KNOW=10,know=i=>(S.dex[i]||0)>=KNOW;
 function got(i,n){add(S.inv,i,n);if(S.dex[i]==null){S.dex[i]=0;return` 도감에 처음 적었어요!`}return''}
 const VIEW={
-  intro:()=>`<div class="who"><img src="${fU(ME,1)}" alt=""><h2>나는 향을 눈으로 봐요</h2></div><p>골목에 향수 가게를 열었어요. 할 일은 세 가지예요.</p><div class="flow">${[['front','향 보기','원하는 향이 손님 주위에서 일렁여요.'],['bench','비율 맞추기','재료를 섞어 병에서 피어나는 향을 주문과 닮게 만들어요.'],['garden','재료 채우기','번 돈으로 씨앗을 사서 텃밭에서 키워요.']].map(([k,t,d])=>`<img src="${tU(k)}" alt=""><div><b>${t}</b>${d}</div>`).join('')}</div><p class="eye">화면 가운데 초록 띠의 <b>길잡이</b>가 다음에 할 일을 알려 줘요. 금테가 반짝이는 곳을 누르면 돼요.</p><button class="go" data-a="close">가게 문 열기</button>`,
+  intro:()=>`<div class="who"><img src="${fU(ME,1)}" alt=""><h2>나는 향을 눈으로 봐요</h2></div><p>골목에 향수 가게를 열었어요. 손님 주위에 일렁이는 향을 보고, 재료를 섞어 꼭 닮은 향수를 만들어요.</p><p class="eye">처음이라면 <b>첫 손님과 함께</b> 하나씩 해 봐요. 빛나는 곳만 누르면 돼서 금방 익힐 수 있어요.</p><button class="go" data-a="tut">따라 하며 배우기</button><button data-a="close">혼자 해 볼게요</button>`,
+  tutEnd:()=>`<div class="who"><img src="${fU(ME,2)}" alt=""><h2>${S.bak?'연습이 끝났어요':'이제 가게를 맡길게요'}</h2></div><div class="flow">${[['front','향을 보고','손님 주위에 일렁이는 향과 주문 메모를 살펴요.'],['bench','비슷하게 섞고','15ml 넘게 만들어 건네요. 닮을수록 많이 벌어요.'],['garden','재료를 채워요','텃밭을 돌보고, 모자라면 상점에서 사요.']].map(([k,t,d])=>`<img src="${tU(k)}" alt=""><div><b>${t}</b>${d}</div>`).join('')}</div><p class="eye">${S.bak?'연습하기 전의 가게로 돌아가요.':'오늘 손님이 두 명 더 있어요. 초록 띠의 <b>길잡이</b>가 계속 도와줄게요.'} 막히면 위쪽 <b>도움말</b>을 눌러요.</p><button class="go" data-a="close">${S.bak?'내 가게로 돌아가기':'다음 손님 맞이하기'}</button>`,
   help:()=>`<h2>도움말</h2><p>하루는 이렇게 흘러가요.</p><div class="flow">${[['front','가게에서 주문 듣기','하루에 손님 3명이 와요. 원하는 향의 빛깔과 문양이 손님 주위에서 일렁여요. 굵고 많이 보일수록 많이 원하는 향이에요.'],['bench','작업대에서 비율 맞추기','재료를 15ml에서 30ml까지 섞어요. 병에서 피어나는 향이 지금 내 향수예요. 손님의 주문 메모와 닮을수록 보상이 커져요. 정확한 비율은 건넨 뒤에 공개돼요.'],['garden','텃밭 돌보기','씨앗을 심고 물을 주면 자는 동안 자라요. 다 자라면 거둬요.'],['shop','상점에서 사기','한 가지 향만 나는 기본 재료는 언제나 팔아요. 상인이 온 날에는 씨앗과 섞인 향 재료도 살 수 있어요.'],['shelf','판매대에 진열하기','남는 재료로 나만의 향수를 만들어 두면 자는 동안 팔려요.']].map(([k,t,d])=>`<img src="${tU(k)}" alt=""><div><b>${t}</b>${d}</div>`).join('')}</div>
    <p>마지막으로 가게에서 <b>하루 마치기</b>를 누르면 다음 날이 돼요.</p>
    <h3>향은 여섯 가지예요</h3><p>누르면 어떤 재료에서 나고 어디서 얻는지 볼 수 있어요. 수첩의 <b>향</b>에서도 볼 수 있어요.</p><div class="six">${F.map((f,j)=>`<button data-a="fam:${j}"><img src="${eU(j)}" alt="">${f}</button>`).join('')}</div>
@@ -546,8 +550,8 @@ const VIEW={
    <details><summary>특별한 부탁</summary><div><p>2일째부터 까다로운 손님이 와요. 꼭 넣을 재료, 빼야 할 재료, 재료 가짓수, 담을 양처럼 부탁이 저마다 달라요.</p><p>지키면 부탁마다 <b>골드를 더</b> 받아요. 못 지키면 향값이 절반이 되고 선물도 없어요. 작업대에서 지키고 있는지 바로 볼 수 있어요.</p><p>재료 가짓수는 <b>1ml 이상</b> 넣은 재료만 세요.</p></div></details>
    <details><summary>유행과 가격</summary><div><p>위쪽의 <b>유행</b>은 오늘 마을에서 인기 있는 향이에요. 나만의 향수에 그 향이 많을수록, 값이 쌀수록 잘 팔려요.</p></div></details>
    <details><summary>돈이나 재료가 없을 때</summary><div><p>텃밭 울타리 앞에 매일 아침 야생 재료가 세 군데 생겨요. 공짜로 주울 수 있어요. 상점의 기본 재료도 싸게 살 수 있어요. 맞는 재료가 없는 주문은 다음에 부탁하기로 넘겨도 손해가 없어요.</p></div></details>
-   <div class="two"><button data-a="guide" aria-pressed="${!!S.tip}">길잡이 ${S.tip?'켜짐':'꺼짐'}</button><button data-a="sound" aria-pressed="${!S.mute}">소리 ${S.mute?'꺼짐':'켜짐'}</button></div><p style="text-align:center"><a href="about.html#contact" style="display:inline-block;padding:10px;color:var(--go)">의견 보내기</a><a href="privacy.html" style="display:inline-block;padding:10px;color:var(--go)">개인정보처리방침</a></p><div class="foot"><button class="go" style="width:100%" data-a="close">닫기</button></div>`,
- result(){const a=arg,p=prof(a.m);return`<div class="who sm"><img src="${fU(a.c.l,a.st>1?2:1)}" alt=""><div><h3>${esc(a.c.n)}</h3><p>${esc(a.st&&a.c.q&&!a.c.q.every(q=>reqOk(q,a.m))?'향은 마음에 드는데… 제 부탁은 잊으셨네요.':a.st>1?a.c.a:a.st?'음… 나쁘지 않네요. 잘 쓸게요.':'마음은 고맙지만, 제가 찾던 향은 아니에요.')}</p></div></div>
+   <button data-a="tut">튜토리얼 다시 하기</button><div class="two"><button data-a="guide" aria-pressed="${!!S.tip}">길잡이 ${S.tip?'켜짐':'꺼짐'}</button><button data-a="sound" aria-pressed="${!S.mute}">소리 ${S.mute?'꺼짐':'켜짐'}</button></div><p style="text-align:center"><a href="about.html#contact" style="display:inline-block;padding:10px;color:var(--go)">의견 보내기</a><a href="privacy.html" style="display:inline-block;padding:10px;color:var(--go)">개인정보처리방침</a></p><div class="foot"><button class="go" style="width:100%" data-a="close">닫기</button></div>`,
+ result(){const a=arg,p=prof(a.m);return`${S.tut===6?'<p class="eye">건넨 뒤에는 정확한 비율이 보여요. <b>바깥 고리</b>는 손님이 바란 향, <b>안쪽 고리</b>는 내 향수예요. 두 고리가 닮을수록 보상이 커져요.</p>':''}<div class="who sm"><img src="${fU(a.c.l,a.st>1?2:1)}" alt=""><div><h3>${esc(a.c.n)}</h3><p>${esc(a.st&&a.c.q&&!a.c.q.every(q=>reqOk(q,a.m))?'향은 마음에 드는데… 제 부탁은 잊으셨네요.':a.st>1?a.c.a:a.st?'음… 나쁘지 않네요. 잘 쓸게요.':'마음은 고맙지만, 제가 찾던 향은 아니에요.')}</p></div></div>
   <canvas id="match" width="640" height="640" role="img" aria-label="손님이 바란 향과 ${a.v}% 일치"></canvas><p class="mid m">바깥은 손님이 바란 향, 안쪽은 내 향수예요</p>
   <table class="vs"><thead><tr><th>향</th><th>바란 향</th><th>내 향수</th></tr></thead><tbody>${F.map((f,k)=>[f,k,a.c.t[k],Math.round(p[k])]).filter(x=>x[2]||x[3]).sort((x,y)=>y[2]-x[2]).map(([f,k,t,m])=>`<tr><td><img src="${eU(k)}" alt="">${f}</td><td>${t}%</td><td class="${Math.abs(t-m)<=5?'ok':''}">${m}%</td></tr>`).join('')}</tbody></table>
   <p class="mid">${advice(a.m,a.c.t)}</p>${reqBox(a.c,a.m)}
@@ -664,7 +668,39 @@ function hint(){const c=cust(),work=S.plots.some(p=>ripe(p)||dryP(p))||S.wild.le
  if(scr==='garden'){if(S.plots.some(ripe)||S.wild.length)return['다 자란 작물과 야생 재료가 있어요. <b>모두 거두기</b>를 눌러요.','reapAll'];if(S.plots.some(p=>p&&!p.id)&&Object.keys(S.seed).length)return['씨앗을 고르고 <b>빈 밭에 심어요</b>.','sowAll'];if(S.plots.some(dryP))return['물을 줘야 밤사이 자라요. <b>모두 물 주기</b>를 눌러요.','wetAll'];return c?['텃밭 일은 끝! <b>가게</b>에서 손님이 기다려요.','to:front']:['텃밭 일은 끝! <b>가게</b>에서 하루를 마쳐요.','to:front']}
  if(scr==='shelf')return S.shelf.length?['가격을 누르면 값이 바뀌고, 쌀수록 잘 팔려요. 다 봤으면 <b>가게</b>로 가요.','to:front']:['나만의 향수를 놓으면 자는 동안 팔려요. <b>만들러 가요</b>.','own'];
  {const y=toBuy();if(y)return[`${y.t}가 모자라요. <b>${I[y.i].n}</b> 사기를 눌러요.`,y.a];if(c&&!S.own)return['주문에 필요한 재료가 다 있어요. <b>작업대</b>로 가요.','to:bench'];return S.mer?['상인이 온 날에는 <b>씨앗</b>을 사 두면 이득이에요.',null]:['기본 재료는 언제나 살 수 있어요. <b>가게</b>로 돌아가요.','to:front']}}
-function guide(){const g=$('guide'),h=S.tip?hint():null;document.querySelectorAll('.pt').forEach(e=>e.classList.remove('pt'));g.hidden=!h;if(!h)return;const m=`<img src="${fU(ME,1)}" alt=""><span>${h[0]}</span>`;if(guide.m!==m){g.innerHTML=m;guide.m=m}if(!h[1]||dlg.open)return;const e=h[1][0]==='#'?$(h[1].slice(1)):[...document.querySelectorAll('#pan [data-a],#tabs [data-a]')].find(b=>b.dataset.a===h[1]&&!b.disabled);if(!e)return;e.classList.add('pt');
+/* ---------- 튜토리얼: 첫 손님을 맞으며 빛나는 곳만 눌러 배운다. S.tut=단계(0이면 안 함), S.bak=다시 배울 때 맡겨 둔 가게 ----------
+   단계는 {t 말, go 눌러야 할 동작, hole 밝힐 곳, n '다음' 버튼 글자} */
+const TUTN=8,byA=a=>[...document.querySelectorAll('#pan [data-a],#tabs [data-a]')].find(b=>b.dataset.a===a&&!b.disabled);
+function lesson(){const k=S.tut;
+ if(k===1)return{t:'손님 주위에 일렁이는 빛이 보이나요? 이 손님이 <b>원하는 향</b>이에요. 저만 볼 수 있어요.',hole:['#stage'],n:'다음'};
+ if(k===2)return{t:'주문 메모예요. <b>꽃</b> 향은 많이, <b>나무</b> 향은 그보다 적게 바라네요.',hole:['#pan .chips'],n:'다음'};
+ if(k===3){if(scr==='bench')S.tut=4;else return{t:'이제 이 향을 만들어 볼까요? 단추를 눌러 <b>작업대</b>로 가요.',go:'order'}}
+ if(S.tut<6){if(scr!=='bench')return{t:'<b>작업대</b>로 가서 향수를 마저 만들어요.',go:'to:bench'};
+  if(!G&&S.tut===4&&S.mix.length)S.tut=5;const h=hint();
+  if(G&&G.ml===0&&h[1]!=='poured')return{t:{drop:'스포이드예요. 방울이 커졌다 작아졌다 해요. <b>큼직할 때</b> 누르면 많이 들어가요.',grind:'이번엔 절구예요. 위 그림을 <b>좌우로 천천히</b> 문질러 갈아요.',pour:'<b>꾹 누르면</b> 쏟아져요. 멈추고 싶은 때보다 조금 먼저 손을 떼요.'}[G.k],go:h[1],hole:['#stage','#pan .ml','#gTx']};
+  if(G)return{t:h[0],go:h[1]||'poured',hole:['#stage','#pan .ml','#gTx']};
+  if(S.tut===4)return{t:`재료 밑의 문양이 그 재료의 향이에요. 먼저 꽃 향이 나는 <b>${I[(h[1]||'pour:rose').slice(5)]?.n||'심장꽃'}</b>, 눌러 볼까요?`,go:h[1]};
+  if(!S.cmp)return{t:'병에서 피어나는 향이 <b>지금 내 향수</b>예요. 주문 메모와 견줘 봐요. 아직 나무 향이 없지요?',hole:['#stage','#pan .ord','#pan .ord~.ml'],n:'다음'};
+  return h[1]==='give'?{t:fit()>=88?'주문과 많이 닮았어요! <b>건네기</b>를 눌러 손님에게 줘요.':h[0]+' <b>건네기</b>를 눌러요.',go:'give',hole:['#stage']}:{t:h[0],go:h[1],hole:h[1]?['#stage']:null}}
+ if(S.tut===6){if(scr!=='garden')return{t:'재료는 쓰면 줄어요. <b>텃밭</b>에서 채워 볼까요?',go:'to:garden'};
+  if(S.wild.length||S.plots.some(ripe))return{t:'울타리 앞에 떨어진 재료는 공짜예요. <b>모두 거두기</b>를 눌러요.',go:'reapAll',hole:['#stage']};
+  if(!S.plots.some(p=>p&&p.id)&&Object.keys(S.seed).length)return{t:'고른 씨앗을 <b>빈 밭에 심어요</b>. 나머지 씨앗은 나중에 심어도 돼요.',go:'sowAll',hole:['#stage']};
+  if(S.plots.some(dryP))return{t:'<b>물을 준 밤에만</b> 자라요. 하루에 한 번 물을 줘요.',go:'wetAll',hole:['#stage']};S.tut=7}
+ if(S.tut===7)return scr!=='shop'?{t:'텃밭 일은 끝! 모자란 재료는 <b>상점</b>에서 사요.',go:'to:shop'}:{t:'한 가지 향만 나는 <b>기본 재료</b>는 날마다 팔아요. 급할 때 사면 돼요.',hole:['#pan .g3'],n:'알겠어요'};
+ return null}
+function tutEnd(){const m=S.mute;G=null;if(S.bak){S=Object.assign(fresh(),JSON.parse(S.bak));S.mute=m}S.tut=0;S.cmp=0;delete S.bak;scr='front';slide=0;guide.m=''}
+// 배울 곳만 남기고 나머지는 어둡게 덮는다. 덮인 곳은 눌리지 않는다
+let LS=null,dimD='';
+function dim(){const d=$('dim'),on=LS&&!dlg.open&&(LS.go||LS.n);d.hidden=!on;if(!on){dimD='';return}
+ const P=$('pan').getBoundingClientRect(),q=['#guide',...(LS.hole||[])].map(x=>document.querySelector(x)),e=LS.go&&(LS.go[0]==='#'?document.querySelector(LS.go):byA(LS.go));if(e)q.push(e);
+ let p=`M0 0H${innerWidth}V${innerHeight}H0Z`;const B=[];q.forEach((x,i)=>{if(!x)return;let{left:l,top:t,right:a,bottom:b}=x.getBoundingClientRect();const z=x.id==='guide'||x.id==='stage'?0:7;l-=z;t-=z;a+=z;b+=z;if(x.closest('#pan')){t=Math.max(t,P.top);b=Math.min(b,P.bottom)}if(b-t>2)B.push([l,t,a,b].map(Math.round))});
+ // 겹치는 구멍은 하나로 합쳐야 다시 어두워지지 않는다
+ for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]){B[i]=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];B.splice(j,1);i=-1;break}}
+ B.forEach(([l,t,a,b])=>p+=`M${l} ${t}V${b}H${a}V${t}Z`);if(p!==dimD){dimD=p;d.style.clipPath=`path(evenodd,"${p}")`}}
+function teach(){const g=$('guide');LS=lesson();if(!LS)return false;document.body.className='tut';g.hidden=false;g.className='tut';const m=`<img src="${fU(ME,1)}" alt=""><span>${LS.t}</span><div><i>${'●'.repeat(S.tut)}<s>${'●'.repeat(TUTN-1-S.tut)}</s></i><button data-a="tutSkip">건너뛰기</button>${LS.n?`<button class="go" data-a="tutNext">${LS.n}</button>`:''}</div>`;if(guide.m!==m){g.innerHTML=m;guide.m=m}
+ if(dlg.open)return true;const e=LS.go?(LS.go[0]==='#'?document.querySelector(LS.go):byA(LS.go)):LS.hole&&document.querySelector(LS.hole[0]),key=S.tut+scr+(LS.go||LS.hole);if(e&&LS.go)e.classList.add('pt');
+ if(e&&e.closest('#pan')&&!e.closest('.foot')&&guide.a!==key){const p=$('pan'),d=e.getBoundingClientRect(),q=p.getBoundingClientRect(),z=scr==='bench'&&!G?80:14;if(d.bottom>q.bottom-z)p.scrollTop+=Math.min(d.bottom-q.bottom+z,d.top-q.top-10);else if(d.top<q.top+10)p.scrollTop-=q.top+10-d.top}guide.a=key;dim();return true}
+function guide(){document.querySelectorAll('.pt').forEach(e=>e.classList.remove('pt'));if(S.tut){if(teach())return}else LS=null;document.body.className='';dim();$('guide').className='';const g=$('guide'),h=S.tip?hint():null;document.querySelectorAll('.pt').forEach(e=>e.classList.remove('pt'));g.hidden=!h;if(!h)return;const m=`<img src="${fU(ME,1)}" alt=""><span>${h[0]}</span>`;if(guide.m!==m){g.innerHTML=m;guide.m=m}if(!h[1]||dlg.open)return;const e=h[1][0]==='#'?$(h[1].slice(1)):[...document.querySelectorAll('#pan [data-a],#tabs [data-a]')].find(b=>b.dataset.a===h[1]&&!b.disabled);if(!e)return;e.classList.add('pt');
  // 가려진 재료 칸은 보이는 곳으로 올린다
  if(guide.a!==scr+h[1]&&!e.closest('.foot,#tabs,#stage')){const p=$('pan'),d=e.getBoundingClientRect(),q=p.getBoundingClientRect(),z=scr==='bench'&&!G?76:10;if(d.bottom>q.bottom-z)p.scrollTop+=d.bottom-q.bottom+z}guide.a=scr+h[1]}
 function to(k){pourIn();scr=k;$('pan').scrollTop=0;up()}
@@ -712,13 +748,16 @@ function sleep(){const had=S.shelf.length>0,sold=[];S.shelf.forEach(s=>{const p=
 const ACT={
  to,fam(k){view('fam',k)},goto(k){dlg.close();to(k)},help(){view('help')},guide(){S.tip=!S.tip;redo()},sound(){S.mute=!S.mute;redo()},dex(i){view('dex',i)},close(){dlg.close()},book(){view('book')},tab(k){view('book',k)},mute(){S.mute=!S.mute},
  order(){S.own=false;if(scr!=='bench')to('bench')},own(){if(S.guide){S.guide=null;draft={n:'',sh:0,pr:1}}S.own=true;if(scr!=='bench')to('bench')},
+ tut(){if(dlg.open&&V==='help'){pourIn();const b=JSON.stringify(S),m=S.mute;S=fresh();S.mute=m;S.intro=true;newDay();S.bak=b}S.tut=1;S.cmp=0;S.tip=true;scr='front';slide=0;$('pan').scrollTop=0;dlg.close()},
+ tutNext(){if(S.tut<3)S.tut++;else if(S.tut===5)S.cmp=1;else if(S.tut===7){S.tut=8;view('tutEnd')}},
+ tutSkip(){tutEnd();$('pan').scrollTop=0;toast('도움말에서 언제든 다시 배울 수 있어요.')},
  skip(){S.qi++;S.seen=true;slide=0},ask(){view('sleep')},
- pour(i){const mx=Math.min(CAP-total(S.mix),(S.inv[i]||0)*un(i));if(mx<=.05)return;G={i,k:HOW[I[i].k],ml:0,mx,rate:0,hold:false,ph:Math.random()*6,fx:[],px:160,sp:0};G.goal=!S.own&&cust()&&S.seen?(S.day<=3||cust().q?.some(q=>q.i===i)?recipe().A[i]||0:null):null;SC.className='grab';pan(1);guide();$('pan').scrollTop=0},
+ pour(i){const mx=Math.min(CAP-total(S.mix),(S.inv[i]||0)*un(i));if(mx<=.05)return;G={i,k:HOW[I[i].k],ml:0,mx,rate:0,hold:false,ph:Math.random()*6,fx:[],px:160,sp:0};G.goal=!S.own&&cust()&&S.seen?(S.day<=3||cust().q?.some(q=>q.i===i)?recipe().A[i]||0:null):null;SC.className='grab';pan(1);$('pan').scrollTop=0;guide()},
  poured(){pourIn()},
  dump(){const b=$('bDump');if(!b.dataset.s){b.dataset.s=1;b.textContent='정말 버릴까요?';return 1}S.mix=[]},
  back(){dlg.close()},
  give(){const c=cust();if(!c||total(S.mix)<MIN)return;const m=S.mix.slice(),v=score(m,c.t),st=starOf(v),rw=reward(v,m,c),pay=rw.gold;S.gold+=pay;S.rep+=st;S.made++;let story=0;if(c.k&&st>1){S.reg[c.k]=(S.reg[c.k]||0)+1;story=S.reg[c.k]}
-  S.qi++;S.seen=true;S.mix=[];slide=0;beep(...(st>1?[520,660,780,1040]:st?[520,600]:[300,240]));to('front');view('result',{c,m,v,st,pay,story,rw,t0:T})},
+  if(S.tut)S.tut=6;S.qi++;S.seen=true;S.mix=[];slide=0;beep(...(st>1?[520,660,780,1040]:st?[520,600]:[300,240]));to('front');view('result',{c,m,v,st,pay,story,rw,t0:T})},
  name(){if(!draft.n)draft.n=pick(['비 갠','느린','분홍빛','고요한','첫','한낮의'])+' '+pick(['골목','산책','편지','정원','창가','꿈']);view('name')},
  sh(i){draft.sh=+i;render()},pr(i){draft.pr=+i;render()},
  stock(){if(S.shelf.length>=4||total(S.mix)<MIN)return;const s={n:draft.n.trim()||'이름 없는 향수',m:S.mix.slice(),sh:draft.sh,pr:draft.pr};S.shelf.push({...s,q:has(s.m,'more')?4:3});S.rec=[s,...S.rec.filter(r=>r.n!==s.n)].slice(0,20);S.mix=[];S.own=false;S.guide=null;draft={n:'',sh:0,pr:1};beep(520,660,880);dlg.close();to('shelf')},
@@ -734,10 +773,10 @@ const ACT={
  sleep(){pourIn();view('morning',sleep())},
  reset(){const b=$('bReset');if(!b.dataset.s){b.dataset.s=1;b.textContent='정말 지울까요?';return 1}S=fresh();G=null;newDay();slide=0;scr='front';view('intro')}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,...r]=b.dataset.a.split(':');if(!ACT[a](...r)&&a!=='pour')up()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||LS&&!dlg.open&&(LS.go||LS.n)&&!b.closest('#guide')&&b.dataset.a!==LS.go)return;const[a,...r]=b.dataset.a.split(':');if(!ACT[a](...r)&&a!=='pour')up()});
 IN.addEventListener('input',e=>{if(e.target.id==='pname')draft.n=e.target.value});
-dlg.addEventListener('close',()=>{if(!S.intro)S.intro=true;up()});
-let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)}
+dlg.addEventListener('close',()=>{if(!S.intro)S.intro=true;if(S.tut===8){tutEnd();$('pan').scrollTop=0}up()});
+let tt;function toast(m){if(S.tut)return;const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1900)}
 let ac;function beep(...f){if(S.mute)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='square';o.frequency.value=h;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15)})}catch(e){}}
 const TAB=[['front','가게'],['bench','작업대'],['garden','텃밭'],['shelf','판매대'],['shop','상점']];
 const tU=k=>url('tb'+k,34,34,()=>{X.translate(1,1);const w=1.7;({
@@ -751,7 +790,7 @@ function up(){$('hDay').textContent=S.day+'일째';$('hGold').textContent=S.gold
  const dot={front:cust(),garden:S.plots.some(p=>ripe(p)||dryP(p))||S.wild.length,shop:S.mer&&[...S.mer.it,...S.mer.sd].some(o=>o.q)};
  $('tabs').innerHTML=TAB.map(([k,n])=>`<button data-a="to:${k}" class="${dot[k]&&scr!==k?'n':''}" ${scr===k?'aria-current="page"':''}><img src="${tU(k)}" alt="">${n}</button>`).join('');
  SC.className=scr==='garden'?'tap':'';SC.setAttribute('aria-label',DESC[scr]);pan();guide();paint();save()}
-function start(d){let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.plots){S=Object.assign(fresh(),o,{seen:true});S.bas??=Object.fromEntries(BASE.map(i=>[i,6]));if(!S.q.some(c=>c.q))addReqs(S.mix?.length?S.qi+1:S.qi);Object.keys(S.inv).forEach(i=>S.dex[i]??=0);S.wild=S.wild.map((w,k)=>({s:w.s??k,i:w.i}))}else newDay();if(d&&d.draft)draft=d.draft;if(d&&SCR[d.scr])scr=d.scr;up();requestAnimationFrame(frame);document.fonts?.load('56px "Song Myung"','오늘쉽니다').then(()=>{Object.keys(CC).forEach(k=>k.startsWith('mo@')&&delete CC[k]);paint()}).catch(()=>{});if(!S.intro)view('intro');else if(d&&d.V==='name')view('name')}
+function start(d){let o=d&&d.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.plots){S=Object.assign(fresh(),o,{seen:true});S.bas??=Object.fromEntries(BASE.map(i=>[i,6]));if(!S.q.some(c=>c.q))addReqs(S.mix?.length?S.qi+1:S.qi);Object.keys(S.inv).forEach(i=>S.dex[i]??=0);S.wild=S.wild.map((w,k)=>({s:w.s??k,i:w.i}))}else newDay();if(S.tut===8)tutEnd();if(d&&d.draft)draft=d.draft;if(d&&SCR[d.scr])scr=d.scr;up();requestAnimationFrame(frame);document.fonts?.load('56px "Song Myung"','오늘쉽니다').then(()=>{Object.keys(CC).forEach(k=>k.startsWith('mo@')&&delete CC[k]);paint()}).catch(()=>{});if(!S.intro)view('intro');else if(d&&d.V==='name')view('name')}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,draft,scr,V:dlg.open?V:''}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
